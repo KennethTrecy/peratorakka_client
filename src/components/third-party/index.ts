@@ -8,10 +8,12 @@ import { DARK_MODE } from "#/theme"
 
 import identifyColors from "!/identify_colors"
 import makePieArcAngles from "!/pie/make_pie_arc_angles"
+import makeArcPath from "!/pie/make_arc_path"
 
 export {
 	identifyColors,
-	makePieArcAngles
+	makePieArcAngles,
+	makeArcPath
 }
 
 export function formatAmount(
@@ -99,15 +101,18 @@ export function divideAmount(dividend: string, divisor: string): string {
 	}
 }
 
-export function setTheme(filename: string): void {
-
-}
-
 export function setMode(modeName: string): void {
-	ChartJS.defaults.color = modeName === DARK_MODE
+	const mustUseDarkMode = modeName === DARK_MODE
+
+	ChartJS.defaults.color = mustUseDarkMode
 		? "#DDD"
 		: "#222"
-	ChartJS.defaults.borderColor = modeName === DARK_MODE
+	ChartJS.defaults.borderColor = mustUseDarkMode
 		? "#222"
 		: "#DDD"
 }
+
+export { default as makeChartExtent } from "!/line/make_chart_extent"
+export { default as makePlotGeometry } from "!/line/make_plot_geometry"
+export { default as makeLineRuns } from "!/line/make_line_runs"
+export { default as drawPoint } from "!/line/draw_point"
