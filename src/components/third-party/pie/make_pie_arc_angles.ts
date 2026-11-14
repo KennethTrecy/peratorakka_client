@@ -8,6 +8,6 @@ export default function makePieArcAngles(slices: PieSlice[]): ReactableSlice[] {
 	return makeD3Pie<PieSlice>()
 		.value(slice => slice.numericalValue)
 		.sort(null)
-		.startAngle(Math.PI * Math.random())
+		.startAngle(0)
 		.padAngle(SLICE_PADDING_ANGLE)(slices)
 }
