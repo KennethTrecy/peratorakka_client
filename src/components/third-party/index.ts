@@ -6,7 +6,13 @@ import type { PrecisionFormat, Currency, ItemDetail } from "+/entity"
 import { DEFAULT_MINIMUM_FRACTION_DIGITS, DEFAULT_MAXIMUM_FRACTION_DIGITS } from "#/component"
 import { DARK_MODE } from "#/theme"
 
-export { identifyColors } from "!/identify_colors"
+import identifyColors from "!/identify_colors"
+import makePieArcAngles from "!/pie/make_pie_arc_angles"
+
+export {
+	identifyColors,
+	makePieArcAngles
+}
 
 export function formatAmount(
 	precisionFormat: PrecisionFormat | undefined,
