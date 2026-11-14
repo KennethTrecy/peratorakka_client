@@ -31,3 +31,9 @@ export interface ArcGeometry {
 	outerRadius: number
 	hoverRadius: number
 }
+
+export interface LegendRow {
+	label: string
+	value: string
+	color: string
+}
