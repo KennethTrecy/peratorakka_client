@@ -6,7 +6,7 @@ import type { PrecisionFormat, Currency, ItemDetail } from "+/entity"
 import { DEFAULT_MINIMUM_FRACTION_DIGITS, DEFAULT_MAXIMUM_FRACTION_DIGITS } from "#/component"
 import { DARK_MODE } from "#/theme"
 
-export { identifyColor } from "!/identify_color"
+export { identifyColors } from "!/identify_colors"
 
 export function formatAmount(
 	precisionFormat: PrecisionFormat | undefined,

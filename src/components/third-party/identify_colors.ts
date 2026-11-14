@@ -1,6 +1,6 @@
 import autocolors from "chartjs-plugin-autocolors"
 
-export function identifyColor(names: string[]) {
+export function identifyColors(names: string[]): string[] {
 	const chart = {
 		"data": {
 			"datasets": names.map(name => ({ "label": name, "backgroundColor": "" }))
