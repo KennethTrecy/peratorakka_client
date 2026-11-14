@@ -54,7 +54,10 @@ let IDPrefix = $derived(`old_numerical_tool_${data.id}`)
 let formID = $derived(`${IDPrefix}_time_travel_form`)
 
 let conclusion = $state<NumericalToolConclusion|null>(null)
-const completeCalculationPath = writable(`/api/v2/numerical_tools/calculate/${data.id}`)
+let completeCalculationPath = writable("")
+$effect(() => {
+	completeCalculationPath.set(`/api/v2/numerical_tools/calculate/${data.id}`)
+})
 
 const { isConnecting, errors, send } = makeJSONRequester({
 	"path": completeCalculationPath,
