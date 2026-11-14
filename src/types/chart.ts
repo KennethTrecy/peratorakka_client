@@ -1,4 +1,4 @@
-import type { Constellation } from "+/rest"
+import type { AcceptableConstellationKind, Constellation } from "+/rest"
 
 export interface PieSlice {
 	label: string
@@ -24,4 +24,10 @@ export interface PieChartVariant extends CommonChartVariant<"pie"> {
 	kind: AcceptableConstellationKind
 	colors: Record<string, string>
 	pies: Pie[]
+}
+
+export interface ArcGeometry {
+	innerRadius: number
+	outerRadius: number
+	hoverRadius: number
 }
