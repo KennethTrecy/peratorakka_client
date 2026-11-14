@@ -7,11 +7,13 @@ import { DEFAULT_MINIMUM_FRACTION_DIGITS, DEFAULT_MAXIMUM_FRACTION_DIGITS } from
 import { DARK_MODE } from "#/theme"
 
 import identifyColors from "!/identify_colors"
+import drawSlice from "!/pie/draw_slice"
 import makePieArcAngles from "!/pie/make_pie_arc_angles"
 import makeArcPath from "!/pie/make_arc_path"
 
 export {
 	identifyColors,
+	drawSlice,
 	makePieArcAngles,
 	makeArcPath
 }
