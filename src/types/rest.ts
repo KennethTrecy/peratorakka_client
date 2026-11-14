@@ -68,12 +68,6 @@ export interface TrialBalance<T extends string|ApproximateAndExactFormats> {
 	credit_total: T
 }
 
-export interface ProxyRequest {
-	targetURL: string
-	method: "GET"|"POST"|"PATCH"|"DELETE"
-	body: Record<string, any>|null
-}
-
 export interface CashFlowActivitySubtotal<T extends string|ApproximateAndExactFormats> {
 	cash_flow_activity_id: number
 	subtotal: T
@@ -133,8 +127,6 @@ export interface CompleteFrozenPeriodInfo {
 export type SearchMode = typeof SEARCH_MODES[number]
 
 export type SortOrder = typeof SORT_ORDERS[number]
-
-export type SortOrderInfo = [ string, SortOrder ]
 
 export interface Star {
 	display_value: string

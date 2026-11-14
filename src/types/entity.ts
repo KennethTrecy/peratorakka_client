@@ -248,11 +248,11 @@ interface NumericalToolSource {
 	type: string
 }
 
-export type AcceptableAmountStageBasis = typeof acceptableAmountStageBases[number]
+type AcceptableAmountStageBasis = typeof acceptableAmountStageBases[number]
 
 type AmountStageBasis = typeof amountStageBases[number]
 
-export type AcceptableAmountSideBasis = typeof acceptableAmountSideBases[number]
+type AcceptableAmountSideBasis = typeof acceptableAmountSideBases[number]
 
 type AmountSideBasis = typeof amountSideBases[number]
 
