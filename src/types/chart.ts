@@ -1,3 +1,4 @@
+import type { PieArcDatum } from "d3-shape"
 import type { AcceptableConstellationKind, Constellation } from "+/rest"
 
 export interface PieSlice {
@@ -25,6 +26,8 @@ export interface PieChartVariant extends CommonChartVariant<"pie"> {
 	colors: Record<string, string>
 	pies: Pie[]
 }
+
+export type ReactableSlice = PieArcDatum<PieSlice>
 
 export interface ArcGeometry {
 	innerRadius: number
