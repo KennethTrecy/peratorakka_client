@@ -288,3 +288,8 @@ export interface NumericalTool extends RestorableEntity {
 	notes: string
 	configuration: string
 }
+
+export interface ChartDataFormat {
+	outputFormat: AcceptableFormulaOutputFormat
+	precisionFormat: PrecisionFormat|null
+}

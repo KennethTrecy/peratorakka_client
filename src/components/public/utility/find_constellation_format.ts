@@ -1,4 +1,9 @@
-import type { Formula, NumericalToolConfiguration, PrecisionFormat } from "+/entity"
+import type {
+	PrecisionFormat,
+	Formula,
+	NumericalToolConfiguration,
+	ChartDataFormat
+} from "+/entity"
 
 import { CURRENCY_FORMULA_OUTPUT_FORMAT } from "#/entity"
 
@@ -10,7 +15,7 @@ export default function findConstellationFormat(
 	configuration: NumericalToolConfiguration,
 	currentCurrencyPrecisionFormat: PrecisionFormat|null,
 	constellationName: string
-) {
+): ChartDataFormat {
 	const foundFormula = formulae.find(formula => formula.name === constellationName)
 	const isFormulaKnownAsSource = configuration.sources.some(
 		source =>
