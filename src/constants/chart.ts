@@ -1,2 +1,3 @@
 export const LEGEND_VISIBLE_ROW_LIMIT = 15
 export const SLICE_PADDING_ANGLE = 0.01
+export const RADIUS_ALLOWANCE_RATIO = 0.03
