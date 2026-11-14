@@ -71,7 +71,7 @@ let constellationCountAndSums = $derived(reducedConstellations.reduce((groups, c
 
 let kind = $derived((
 	timeTags.length === 1
-		? "pair"
+		? "minority"
 		: timeTags.length < 4
 			? "almost_full"
 			: "full"
