@@ -2,7 +2,6 @@ import type { Constellation } from "+/rest"
 
 export interface PieSlice {
 	label: string
-	color: string
 	numericalValue: number
 	displayValue: string
 }
@@ -21,4 +20,8 @@ export interface NumericalChartVariant extends CommonChartVariant<"number"> {
 	constellations: Constellation[]
 }
 
-export type PieChartVariant = CommonChartVariant<"pie"> & Pie
+export interface PieChartVariant extends CommonChartVariant<"pie"> {
+	kind: AcceptableConstellationKind
+	colors: Record<string, string>
+	pies: Pie[]
+}
