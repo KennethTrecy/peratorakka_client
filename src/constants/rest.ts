@@ -19,6 +19,7 @@ export const SEARCH_NORMALLY_OPTION: ChoiceInfo = {
 	"data": SEARCH_NORMALLY
 }
 
+// TODO: Check if it should be deleted or be part of the choices
 export const SEARCH_WITH_DELETED_OPTION: ChoiceInfo = {
 	"label": "All",
 	"data": SEARCH_WITH_DELETED
