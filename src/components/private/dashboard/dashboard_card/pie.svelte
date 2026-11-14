@@ -1,35 +1,32 @@
 <script lang="ts">
 import type { Writable } from "svelte/store"
-import type { AutocolorsOptions, ColorsDescriptor } from "chartjs-plugin-autocolors"
-import type { PrecisionFormat, Currency, Formula, NumericalToolConfiguration } from "+/entity"
+import type {
+	PrecisionFormat,
+	Currency,
+	Formula,
+	NumericalToolConfiguration
+} from "+/entity"
 import type {
 	GeneralError,
 	NumericalToolConclusion,
 	AcceptableConstellationKind,
 	Constellation
 } from "+/rest"
-
-import autocolors from "chartjs-plugin-autocolors"
-import { Pie } from "svelte5-chartjs"
-import {
-	Chart as ChartJS,
-	Title,
-	Tooltip,
-	Legend,
-	ArcElement,
-	CategoryScale
-} from "chart.js"
+import type { NumericalChartVariant, PieChartVariant } from "+/chart"
 
 import { ACCEPTABLE_CONSTELLATION_KINDS } from "#/rest"
-import { CURRENCY_FORMULA_OUTPUT_FORMAT } from "#/entity"
+import { NUMBER_NUMERICAL_TOOL_KIND } from "#/entity"
 
-import { fallbackToAcceptableFormulaOutputFormat } from "+/entity"
+import { identifyColors } from "!/index"
+
 import convertSnakeCaseToProperCase from "$/utility/convert_snake_case_to_proper_case"
-import formatStar from "$/utility/format_star"
+import findConstellationFormat from "$/utility/find_constellation_format"
 import formatPercentage from "$/utility/format_percentage"
+import formatStar from "$/utility/format_star"
 
 import BaseCard from "%/dashboard/dashboard_card/base.svelte"
 import NumberVisualizer from "%/dashboard/dashboard_card/number.svelte"
+import Chart from "%/dashboard/charts/pie/chart.svelte"
 import ShortParagraph from "$/typography/short_paragraph.svelte"
 
 let {
@@ -86,88 +83,77 @@ let constellationCollection = $derived(ACCEPTABLE_CONSTELLATION_KINDS.map(kind =
 	"group": constellationGroups[kind] ?? []
 })).filter(collection => collection.group.length > 0))
 
-let constellationInfo = $derived(constellationCollection.map(collection => {
-	const labels = collection.group.map(constellation => constellation.name)
-	let knownColors = {} as Record<string, ColorsDescriptor>
-	return {
-		"name": collection.kind,
-		"chartInfo": {
-			labels,
-			"datasets": timeTags.map((_, i) => ({
-				"data": collection.group.map(
-					constellation => constellation.stars[timeTagCount - i - 1].numerical_value
+let chartNames = $derived(Array.from(new Set(
+	constellationCollection.flatMap(collection => collection.group.map(
+		constellation => constellation.name
+	))
+)))
+let colorSpecification = $derived(identifyColors(chartNames).reduce(
+	(accumulatedColors, currentColor, i) => {
+		return {
+			...accumulatedColors,
+			[chartNames[i]]: currentColor
+		}
+	},
+	{}
+))
+
+let chartInfos = $derived<(NumericalChartVariant|PieChartVariant)[]>(
+	constellationCollection.map(collection => {
+		if (collection.group.length === 1) {
+			return {
+				"variant": "number",
+				"constellations": collection.group,
+				timeTags
+			}
+		}
+
+		return {
+			"variant": "pie",
+			"kind": collection.kind,
+			"colors": colorSpecification,
+			"pies": timeTags.map((_, i) => {
+				const sum = collection.group.reduce(
+					(previousSum, otherConstellation) => (
+						previousSum + otherConstellation.stars[timeTagCount - i - 1].numerical_value
+					),
+					0
 				)
-			}))
-		},
-		"options": {
-			"responsive": true,
-			"animation": false,
-			"plugins": {
-				"autocolors": {
-					"mode": "data" as AutocolorsOptions["mode"],
-					// @ts-ignore
-					"customize": context => {
-						const key = `color_${context.dataIndex}`
-						if (typeof knownColors[key] === "undefined") {
-							knownColors[key] = context.colors
-						}
 
-						return knownColors[key]
-					}
-				},
-				"tooltip": {
-					"callbacks": {
-						"title": function(context: any) {
-							const i = context[0].datasetIndex
-							const j = context[0].dataIndex
-
-							return `${labels[j]} (${timeTags[timeTagCount - i - 1]})`
-						},
-						"label": function(context: any) {
-							const i = context.datasetIndex
-							const j = context.dataIndex
-							const name = labels[j]
-							const foundFormula = formulae.find(formula => formula.name === name)
-							const isFormulaKnownAsSource = configuration.sources.some(
-								source =>
-									source.type === "formula"
-									&& source.formula_id === foundFormula?.id
+				const slices = collection.group.map(
+					constellation => ({
+						"label": constellation.name,
+						"numericalValue": constellation.stars[timeTagCount - i - 1].numerical_value,
+						"displayValue": (() => {
+							const { outputFormat, precisionFormat } = findConstellationFormat(
+								precisionFormats,
+								formulae,
+								configuration,
+								currencyPrecisionFormat,
+								constellation.name
 							)
-							const outputFormat = isFormulaKnownAsSource
-								? fallbackToAcceptableFormulaOutputFormat(
-									foundFormula?.output_format ?? CURRENCY_FORMULA_OUTPUT_FORMAT
-								) : CURRENCY_FORMULA_OUTPUT_FORMAT
-							const precisionFormat = isFormulaKnownAsSource
-								? precisionFormats.find(precisionFormat => {
-									return precisionFormat.id === foundFormula?.precision_format_id
-								}) ?? currencyPrecisionFormat
-								: currencyPrecisionFormat
-
-							const rawAmount = collection.group[j].stars[timeTagCount - i - 1]
+							const rawAmount = constellation.stars[timeTagCount - i - 1]
 							const amount = formatStar(outputFormat, precisionFormat, currency, rawAmount)
-							const sum = collection.group.reduce(
-								function (previousSum, constellation) {
-									const amount = constellation.stars[timeTagCount - i - 1].numerical_value
-									return previousSum + amount
-								},
-								0
-							)
+
 							const percentage = formatPercentage(rawAmount.numerical_value, sum, 2)
 
 							return `${amount} (${percentage})`
-						}
-					}
-				}
-			}
-		}
-	}
-}))
+						})()
+					})
+				)
 
-ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, autocolors)
+				return {
+					sum,
+					slices
+				}
+			})
+		}
+	})
+)
 </script>
 
-{#each constellationInfo as constellationDatum, i}
-	{#if constellationCollection[i].group.length === 1 && false}
+{#each chartInfos as chartInfo, i}
+	{#if chartInfo.variant === NUMBER_NUMERICAL_TOOL_KIND}
 		<NumberVisualizer
 			{currencyPrecisionFormat}
 			{currency}
@@ -177,8 +163,8 @@ ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, autocolors)
 			{configuration}
 			{referenceDate}
 			conclusion={{
-				"time_tags": timeTags,
-				"constellations": constellationCollection[i].group
+				"time_tags": chartInfo.timeTags,
+				"constellations": chartInfo.constellations
 			}}
 			IDPrefix={`group_${i}_${IDPrefix}`}
 			formID={`group_${i}_${formID}`}
@@ -187,12 +173,13 @@ ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, autocolors)
 			{view}
 			{refresh}/>
 	{:else}
+		{@const starCount = Object.keys(chartInfo.colors).length}
 		{@const cardName = `Composition of ${
-			convertSnakeCaseToProperCase(constellationDatum.name)
+			convertSnakeCaseToProperCase(chartInfo.kind)
 		}s (instructed by ${name})`}
 		<BaseCard
-			kind={constellationCollection[i].group.length < 10 ? "triad" : "almost_full"}
-			rowSpan={constellationCollection[i].group.length < 10 ? 3 * 2 : 5 * 2}
+			kind={starCount < 10 ? "triad" : "almost_full"}
+			rowSpan={starCount < 10 ? 3 * 2 : 5 * 2}
 			name={cardName}
 			{referenceDate}
 			{IDPrefix}
@@ -202,7 +189,7 @@ ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, autocolors)
 			{view}
 			{refresh}>
 			{#snippet resource_info()}
-				<Pie data={constellationDatum.chartInfo} options={constellationDatum.options}/>
+				<Chart pies={chartInfo.pies} colors={chartInfo.colors}/>
 				<ShortParagraph>
 					The pie chart above shows the data from {timeTags[0]}{#if
 					hasMultipleTimes}&nbsp;(inner pie) to {timeTags[timeTagCount - 1]} (outer
