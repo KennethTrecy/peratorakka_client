@@ -14,7 +14,7 @@ export default function formatStar(
 	outputFormat: AcceptableFormulaOutputFormat,
 	associatedPrecisionFormat: PrecisionFormat | null,
 	currency: Currency|null,
-	star: Star
+	star: Pick<Star, "display_value">
 ): string {
 	const [ isNegative, cleanAmount ] = cleanValue(star.display_value)
 	let formattedNumber = ""
