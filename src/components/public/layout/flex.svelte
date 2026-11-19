@@ -41,6 +41,7 @@ div {
 
 	&.column-direction {
 		flex-flow: column wrap;
+		flex: 1
 	}
 
 	&.start {
