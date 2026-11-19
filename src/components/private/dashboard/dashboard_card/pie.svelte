@@ -15,7 +15,7 @@ import type {
 import type { NumericalChartVariant, PieChartVariant } from "+/chart"
 
 import { ACCEPTABLE_CONSTELLATION_KINDS } from "#/rest"
-import { NUMBER_NUMERICAL_TOOL_KIND } from "#/entity"
+import { NUMBER_NUMERICAL_TOOL_KIND, PIE_NUMERICAL_TOOL_KIND } from "#/entity"
 
 import { identifyColors } from "!/index"
 
@@ -61,6 +61,8 @@ let {
 	refresh: () => Promise<void>
 } = $props()
 
+let excludedLabels = $state<string[]>([])
+
 let timeTags = $derived(conclusion.time_tags)
 let timeTagCount = $derived(timeTags.length)
 let constellations = $derived(conclusion.constellations)
@@ -98,48 +100,74 @@ let colorSpecification = $derived(identifyColors(chartNames).reduce(
 	{}
 ))
 
-let chartInfos = $derived<(NumericalChartVariant|PieChartVariant)[]>(
+let chartInfos = $derived(
 	constellationCollection.map(collection => {
-		if (collection.group.length === 1) {
+		const remainingGroup = collection.group.filter(
+			member => excludedLabels.indexOf(member.name) === -1
+		)
+
+		if (remainingGroup.length === 0) return null
+
+		if (remainingGroup.length === 1) {
 			return {
 				"variant": "number",
-				"constellations": collection.group,
+				"constellations": remainingGroup,
 				timeTags
 			}
 		}
 
 		return {
-			"variant": "pie",
+			"variant": PIE_NUMERICAL_TOOL_KIND,
 			"kind": collection.kind,
 			"colors": colorSpecification,
 			"pies": timeTags.map((_, i) => {
 				const sum = collection.group.reduce(
 					(previousSum, otherConstellation) => (
-						previousSum + otherConstellation.stars[timeTagCount - i - 1].numerical_value
+						previousSum + (
+							excludedLabels.indexOf(otherConstellation.name) > -1
+								? 0
+								: otherConstellation.stars[timeTagCount - i - 1].numerical_value
+						)
 					),
 					0
 				)
 
 				const slices = collection.group.map(
-					constellation => ({
-						"label": constellation.name,
-						"numericalValue": constellation.stars[timeTagCount - i - 1].numerical_value,
-						"displayValue": (() => {
-							const { outputFormat, precisionFormat } = findConstellationFormat(
-								precisionFormats,
-								formulae,
-								configuration,
-								currencyPrecisionFormat,
-								constellation.name
-							)
-							const rawAmount = constellation.stars[timeTagCount - i - 1]
-							const amount = formatStar(outputFormat, precisionFormat, currency, rawAmount)
+					constellation => {
+						const label = constellation.name
+						const isExcluded = excludedLabels.indexOf(label) > -1
 
-							const percentage = formatPercentage(rawAmount.numerical_value, sum, 2)
+						return ({
+							label,
+							"numericalValue": isExcluded
+								? 0
+								: constellation.stars[timeTagCount - i - 1].numerical_value,
+							"displayValue": (() => {
+								const { outputFormat, precisionFormat } = findConstellationFormat(
+									precisionFormats,
+									formulae,
+									configuration,
+									currencyPrecisionFormat,
+									label
+								)
+								const rawAmount = constellation.stars[timeTagCount - i - 1]
+								const amount = formatStar(
+									outputFormat,
+									precisionFormat,
+									currency,
+									rawAmount
+								)
 
-							return `${amount} (${percentage})`
-						})()
-					})
+								const percentage = formatPercentage(
+									isExcluded ? 0 : rawAmount.numerical_value,
+									sum,
+									2
+								)
+
+								return `${amount} (${percentage})`
+							})()
+						})
+					}
 				)
 
 				return {
@@ -148,8 +176,15 @@ let chartInfos = $derived<(NumericalChartVariant|PieChartVariant)[]>(
 				}
 			})
 		}
-	})
+	}).filter(variant => variant !== null) as (NumericalChartVariant|PieChartVariant)[]
 )
+
+function toggleLabel(targetLabel: string) {
+	const i = excludedLabels.indexOf(targetLabel)
+
+	if (i === -1) excludedLabels = [ ...excludedLabels, targetLabel ]
+	else excludedLabels = excludedLabels.filter(label => targetLabel != label)
+}
 </script>
 
 {#each chartInfos as chartInfo, i}
@@ -189,7 +224,7 @@ let chartInfos = $derived<(NumericalChartVariant|PieChartVariant)[]>(
 			{view}
 			{refresh}>
 			{#snippet resource_info()}
-				<Chart pies={chartInfo.pies} colors={chartInfo.colors}/>
+				<Chart pies={chartInfo.pies} colors={chartInfo.colors} {toggleLabel}/>
 				<ShortParagraph>
 					The pie chart above shows the data from {timeTags[0]}{#if
 					hasMultipleTimes}&nbsp;(inner pie) to {timeTags[timeTagCount - 1]} (outer

@@ -18,10 +18,12 @@ import Tooltip from "%/dashboard/charts/tooltip.svelte"
 
 let {
 	pies,
-	colors
+	colors,
+	toggleLabel
 }: {
 	pies: Pie[]
-	colors: Record<string, string>
+	colors: Record<string, string>,
+	toggleLabel: (label: string) => void
 } = $props()
 
 let box: HTMLDivElement|null = null
