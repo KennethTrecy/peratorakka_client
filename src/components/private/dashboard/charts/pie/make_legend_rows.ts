@@ -1,16 +1,16 @@
-import type { PieSlice, LegendRow } from "+/chart"
+import type { LabeledDataPoint, LegendRow } from "+/chart"
 
 export default function makeLegendRows(
 	colors: Record<string, string>,
-	slices: PieSlice[]
+	points: LabeledDataPoint[]
 ): LegendRow[] {
-	if (slices.length === 0) {
+	if (points.length === 0) {
 		return []
 	}
 
-	return slices.map((slice, i) => ({
-		"label": slice.label,
-		"value": slice.displayValue,
-		"color": colors[slice.label]
+	return points.map(point => ({
+		"label": point.label,
+		"value": point.displayValue,
+		"color": colors[point.label]
 	}))
 }

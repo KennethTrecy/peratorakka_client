@@ -5,7 +5,7 @@ import "d3-transition"
 
 import { LEGEND_VISIBLE_ROW_LIMIT } from "#/chart"
 
-import type { ArcGeometry, Pie, PieSlice, ReactableSlice } from "+/chart"
+import type { ArcGeometry, Pie, LabeledDataPoint, ReactableSlice } from "+/chart"
 
 import { makeArcPath, makePieArcAngles, drawSlice }from "!/index"
 
@@ -61,7 +61,7 @@ let calculatedPieData = $derived(sliceGroups.map(slices => {
 }))
 let activeLegendRows = $derived(calculatedPieData[activePie].legends)
 
-let hoveredSlice = $state<PieSlice|null>(null)
+let hoveredSlice = $state<LabeledDataPoint|null>(null)
 let pointerX = $state(0)
 let pointerY = $state(0)
 

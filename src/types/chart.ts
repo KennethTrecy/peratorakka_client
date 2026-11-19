@@ -1,33 +1,40 @@
 import type { PieArcDatum } from "d3-shape"
 import type { AcceptableConstellationKind, Constellation } from "+/rest"
+import type { AcceptableNumericalToolKind } from "+/entity"
 
-export interface PieSlice {
-	label: string
+import type { NUMBER_NUMERICAL_TOOL_KIND, PIE_NUMERICAL_TOOL_KIND } from "#/entity"
+
+export interface RawDataPoint {
 	numericalValue: number
 	displayValue: string
 }
 
-export interface Pie {
-	sum: number
-	slices: PieSlice[]
+export interface LabeledDataPoint extends RawDataPoint {
+	label: string
 }
 
-interface CommonChartVariant<T extends string> {
+export interface Pie {
+	sum: number
+	slices: LabeledDataPoint[]
+}
+
+interface CommonChartVariant<T extends AcceptableNumericalToolKind> {
 	variant: T
 }
 
-export interface NumericalChartVariant extends CommonChartVariant<"number"> {
+export interface NumericalChartVariant
+extends CommonChartVariant<typeof NUMBER_NUMERICAL_TOOL_KIND> {
 	timeTags: string[]
 	constellations: Constellation[]
 }
 
-export interface PieChartVariant extends CommonChartVariant<"pie"> {
+export interface PieChartVariant extends CommonChartVariant<typeof PIE_NUMERICAL_TOOL_KIND> {
 	kind: AcceptableConstellationKind
 	colors: Record<string, string>
 	pies: Pie[]
 }
 
-export type ReactableSlice = PieArcDatum<PieSlice>
+export type ReactableSlice = PieArcDatum<LabeledDataPoint>
 
 export interface ArcGeometry {
 	innerRadius: number
