@@ -76,8 +76,8 @@ let reducedConstellations = $derived(constellations.filter(
 		kind={constellation.stars.length === 1 ? "hextet" : "narrow"}
 		rowSpan={
 			constellation.stars.length === 1
-				? 1 * 2
-				: Math.max(3, Math.ceil(constellation.stars.length / 1.5)) * 2 - 1
+				? 1
+				: Math.max(3, Math.ceil(constellation.stars.length / 3)) * 2 - 1
 		}
 		name={formatStar(
 			outputFormat,
