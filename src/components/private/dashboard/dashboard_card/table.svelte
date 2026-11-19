@@ -76,7 +76,7 @@ let kind = $derived((
 			? "almost_full"
 			: "full"
 ) as GridCellKind)
-let rowSpan = $derived(Math.floor(reducedConstellations.length / 2.25) * 2)
+let rowSpan = $derived(Math.floor(reducedConstellations.length / 2) * 2)
 </script>
 
 <BaseCard
