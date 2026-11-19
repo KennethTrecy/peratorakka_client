@@ -96,3 +96,17 @@ let {
 		<TextCardButton {kind} {disabled} {label} {onclick}/>
 	{/snippet}
 </CollectionItem>
+
+<style lang="scss">
+.card {
+	display: flex;
+	flex-flow: column nowrap;
+
+	&-content {
+		flex: 1 0;
+
+		display: flex;
+		flex-flow: column nowrap;
+	}
+}
+</style>
