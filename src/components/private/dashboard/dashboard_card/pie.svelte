@@ -214,7 +214,7 @@ function toggleLabel(targetLabel: string) {
 		}s (instructed by ${name})`}
 		<BaseCard
 			kind={starCount < 10 ? "triad" : "almost_full"}
-			rowSpan={starCount < 10 ? 3 * 2 : 5 * 2}
+			rowSpan={starCount < 10 ? 5 : 8}
 			name={cardName}
 			{referenceDate}
 			{IDPrefix}
