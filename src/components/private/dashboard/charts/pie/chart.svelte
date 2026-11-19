@@ -12,6 +12,7 @@ import { makeArcPath, makePieArcAngles, drawSlice }from "!/index"
 import makeArcGeometry from "%/dashboard/charts/pie/make_arc_geometry"
 import makeLegendRows from "%/dashboard/charts/pie/make_legend_rows"
 
+import Legend from "%/dashboard/charts/legend.svelte"
 import ShortParagraph from "$/typography/short_paragraph.svelte"
 import Tooltip from "%/dashboard/charts/tooltip.svelte"
 
@@ -59,7 +60,7 @@ let calculatedPieData = $derived(sliceGroups.map(slices => {
 		isEmpty
 	}
 }))
-let activeLegendRows = $derived(calculatedPieData[activePie].legends)
+let shownLegends = $derived(calculatedPieData[activePie].legends)
 
 let hoveredSlice = $state<LabeledDataPoint|null>(null)
 let pointerX = $state(0)
@@ -104,19 +105,8 @@ let chartClasses = $derived([
 <div
 	class={chartClasses}
 	style:--legend-visible-row-limit={LEGEND_VISIBLE_ROW_LIMIT}>
-	{#if activeLegendRows.length > 0}
-		<ul class="legend" aria-hidden="true">
-			{#each activeLegendRows as row}
-				<li class="row">
-					<span
-						class="swatch"
-						style:background-color={row.color}>
-					</span>
-					<span class="label">{row.label}</span>
-					<span class="value">{row.value}</span>
-				</li>
-			{/each}
-		</ul>
+	{#if shownLegends.length > 0}
+		<Legend {shownLegends} {toggleLabel}/>
 	{/if}
 
 	<div class="board" bind:this={box}>
@@ -198,49 +188,5 @@ path:hover {
 
 .big .board {
 	min-height: 40rem;
-}
-
-.legend {
-	flex: none;
-	max-height: calc(var(--legend-visible-row-limit) * var(--legend-row-height));
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	scrollbar-width: thin;
-	display: flex;
-	flex-direction: column;
-	gap: 0.0625rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.row {
-	flex: none;
-	height: var(--legend-row-height);
-	display: flex;
-	align-items: baseline;
-	gap: 0.25rem;
-	font-size: var(--legend-row-height);
-}
-
-.swatch {
-	flex: none;
-	align-self: baseline;
-	width: 0.5rem;
-	height: 0.5rem;
-	border-radius: 50%;
-}
-
-.label {
-	overflow: hidden;
-	flex: 1;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.value {
-	flex: none;
-	opacity: 0.7;
-	white-space: nowrap;
 }
 </style>
