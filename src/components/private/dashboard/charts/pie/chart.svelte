@@ -42,14 +42,15 @@ onMount(() => {
 let activePie = $state(0)
 let activeSliceCount = $derived(pies[activePie].slices.length)
 
-let sliceGroups = $derived(pies.map(pie => pie.slices))
-let calculatedPieData = $derived(sliceGroups.map(slices => {
-	const arcAngles = makePieArcAngles(slices)
-	const sliceColors = slices.map(slice => colors[slice.label])
-	const holeRadius = slices.length <= 5 ? 0 : (slices.length <= 10 ? 0.3 : 0.6)
+let calculatedPieData = $derived(pies.map(pie => {
+	const { sum, slices } = pie
+	const remainingSlices = slices.filter(slice => slice.numericalValue > 0)
+	const arcAngles = makePieArcAngles(remainingSlices)
+	const sliceColors = remainingSlices.map(slice => colors[slice.label])
+	const holeRadius = remainingSlices.length <= 5 ? 0 : (remainingSlices.length <= 10 ? 0.3 : 0.6)
 	const radii = makeArcGeometry(boxWidth, boxHeight, holeRadius ?? 0)
 	const legends = makeLegendRows(colors, slices)
-	const isEmpty = slices.length === 0 || boxWidth <= 0 || boxHeight <= 0
+	const isEmpty = remainingSlices.length === 0 || boxWidth <= 0 || boxHeight <= 0 || sum === 0
 
 	return {
 		arcAngles,
