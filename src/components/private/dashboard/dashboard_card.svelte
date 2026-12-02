@@ -134,6 +134,7 @@ async function refresh() {
 	</GridCell>
 {:else}
 	{#if data.kind === NUMBER_NUMERICAL_TOOL_KIND}
+		<GridCell kind="hextet" rowSpan={1}></GridCell>
 		<NumberVisualizer
 			currencyPrecisionFormat={associatedCurrencyPrecisionFormat}
 			currency={associatedCurrency}
