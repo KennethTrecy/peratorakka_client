@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 
-import topicFunction from "./charts/pie/make_radius"
+import topicFunction from "./make_radius"
 
 import { RADIUS_ALLOWANCE_RATIO } from "#/chart"
 
