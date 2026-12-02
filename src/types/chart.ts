@@ -18,6 +18,11 @@ export interface Pie {
 	slices: LabeledDataPoint[]
 }
 
+export interface Line {
+	name: string
+	points: LabeledDataPoint[]
+}
+
 interface CommonChartVariant<T extends AcceptableNumericalToolKind> {
 	variant: T
 }
@@ -36,14 +41,31 @@ export interface PieChartVariant extends CommonChartVariant<typeof PIE_NUMERICAL
 
 export type ReactableSlice = PieArcDatum<LabeledDataPoint>
 
+export type Extent = [ number, number ]
+
+export interface LineChartExtent {
+	horizontal: Extent
+	vertical: Extent
+}
+
 export interface ArcGeometry {
 	innerRadius: number
 	outerRadius: number
 	hoverRadius: number
 }
 
+export interface LineRun {
+	color: string
+	path: string
+}
+
 export interface LegendRow {
 	label: string
 	value: string
 	color: string
+}
+
+export interface PlotGeometry {
+	x: (index: number) => number
+	y: (value: number) => number
 }
