@@ -37,15 +37,35 @@ const bundledThirdPartyPackages: ThirdPartyPackage[] = [
 		"licenseName": "MIT",
 		"licenseLink": "https://github.com/chartjs/Chart.js/blob/master/LICENSE.md"
 	}, {
-		"name": "svelte5-chartjs",
-		"homepage": "https://saurav.tech/mdbsvelte/?path=/story/charts--examples",
-		"licenseName": "MIT",
-		"licenseLink": "https://github.com/LupusAI/svelte5-chartjs/blob/master/LICENSE"
-	}, {
 		"name": "chartjs-plugin-autocolors",
 		"homepage": "https://github.com/kurkle/chartjs-plugin-autocolors#readme",
 		"licenseName": "MIT",
 		"licenseLink": "https://github.com/kurkle/chartjs-plugin-autocolors/blob/main/LICENSE"
+	}, {
+		"name": "d3-shape",
+		"homepage": "https://d3js.org/d3-shape",
+		"licenseName": "ISC",
+		"licenseLink": "https://github.com/d3/d3-shape/blob/main/LICENSE"
+	}, {
+		"name": "d3-scale",
+		"homepage": "https://d3js.org/d3-scale",
+		"licenseName": "ISC",
+		"licenseLink": "https://github.com/d3/d3-scale/blob/main/LICENSE"
+	}, {
+		"name": "d3-selection",
+		"homepage": "https://d3js.org/d3-selection",
+		"licenseName": "ISC",
+		"licenseLink": "https://github.com/d3/d3-selection/blob/main/LICENSE"
+	}, {
+		"name": "d3-transition",
+		"homepage": "https://d3js.org/d3-transition",
+		"licenseName": "ISC",
+		"licenseLink": "https://github.com/d3/d3-transition/blob/main/LICENSE"
+	}, {
+		"name": "d3-scale-chromatic",
+		"homepage": "https://d3js.org/d3-scale-chromatic",
+		"licenseName": "ISC",
+		"licenseLink": "https://github.com/d3/d3-scale-chromatic/blob/main/LICENSE"
 	}, {
 		"name": "@material/layout-grid",
 		"homepage": "https://github.com/material-components/material-components-web#readme",
