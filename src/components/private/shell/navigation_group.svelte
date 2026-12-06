@@ -13,6 +13,7 @@ let { label, icon, items }: {
 	icon: string
 	items: (MenuItemInfo|MenuGroupInfo)[]
 } = $props()
+
 let currentAddress = $state("")
 
 function hasActiveAddress(infos: (MenuItemInfo|MenuGroupInfo)[], currentAddress: string) {
@@ -43,11 +44,14 @@ let id = $derived(
 )
 let bookmark = $derived(`#${id}`)
 
-afterNavigate(() => {
+afterNavigate(({ shallow, type }) => {
+	if (shallow && type === "goto") return
+
 	currentAddress = page.url.pathname
 })
 
 let dropdownNavigatorTriggerElement: HTMLAnchorElement|null = $state(null)
+
 onMount(() => {
 	if (dropdownNavigatorTriggerElement !== null) {
 		// @ts-ignore
@@ -55,7 +59,7 @@ onMount(() => {
 			"constrainWidth": false,
 			"coverTrigger": false,
 			"closeOnClick": false
-		});
+		})
 	}
 })
 $effect(() => {
@@ -71,10 +75,10 @@ $effect(() => {
 				"constrainWidth": false,
 				"coverTrigger": false,
 				"closeOnClick": false
-			});
+			})
 		}, 250)
 	}
-});
+})
 </script>
 
 <li>
@@ -88,7 +92,7 @@ $effect(() => {
 		<span class={labelClass}>{label}</span>
 		<i class="material-icons right">arrow_drop_down</i>
 	</a>
-	<ul {id} class="dropdown-content">
+	<ul id={id} class="dropdown-content">
 		{#each items as info}
 			{#if info.type === "item"}
 				<NavigationItem
