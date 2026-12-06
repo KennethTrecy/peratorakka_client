@@ -6,7 +6,7 @@ import type { ChoiceInfo, ContextBundle } from "+/component"
 import { getContext } from "svelte"
 
 import { GLOBAL_CONTEXT } from "#/contexts"
-import { PUBLIC_PRODUCTION_SERVER_CHOICES } from "$env/static/public"
+import { PUBLIC_PRODUCTION_SERVER_CHOICES } from "$app/env/public"
 
 import makeJSONRequester from "$/rest/make_json_requester"
 
@@ -35,18 +35,12 @@ const {
 }
 
 const CUSTOM_KEY = "custom"
-
 const rawServerChoices: string[] = PUBLIC_PRODUCTION_SERVER_CHOICES.split(",")
 let selectedServer = $state(rawServerChoices[0] ?? CUSTOM_KEY)
 let customServer = $state("")
 let mustBeCustomServer = $derived(selectedServer === CUSTOM_KEY)
-let resolvedSelectedServer = $derived(mustBeCustomServer
-	? customServer
-	: selectedServer)
-let serverChoices = $derived([
-	...rawServerChoices,
-	CUSTOM_KEY
-])
+let resolvedSelectedServer = $derived(mustBeCustomServer ? customServer : selectedServer)
+let serverChoices = $derived([ ...rawServerChoices, CUSTOM_KEY ])
 const domainNameRegex = /https?:\/\/(.+)/
 function transformServer(server: string): ChoiceInfo {
 	let label = "Custom"
@@ -79,10 +73,10 @@ const { send } = makeJSONRequester({
 				didConnectionFail = false
 				const responseDocument = await response.json()
 				CSRFToken.set(responseDocument.data.csrf_token)
-			},
+			}
 		}
 	],
-	expectedErrorStatusCodes: [ 403 ],
+	"expectedErrorStatusCodes": [ 403 ]
 })
 
 async function connect(event: SubmitEvent) {
@@ -106,7 +100,7 @@ async function connect(event: SubmitEvent) {
 }
 </script>
 
-<SingleForm	{isConnecting} errors={[]} onsubmit={connect}>
+<SingleForm {isConnecting} errors={[]} onsubmit={connect}>
 	{#snippet description_layer()}
 		<TextContainer>
 			{#if $hasToken}
