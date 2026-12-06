@@ -1,47 +1,20 @@
 <script lang="ts">
-import type { Readable, Writable } from "svelte/store"
+import type { Writable } from "svelte/store"
 import type { PrecisionFormat, Currency, Formula, NumericalToolConfiguration } from "+/entity"
-import type { GeneralError, NumericalToolConclusion } from "+/rest"
-import type { ContextBundle, GridCellKind } from "+/component"
-import type { ChartOptions } from "chart.js"
-import type { AutocolorsOptions } from "chartjs-plugin-autocolors"
+import type { GeneralError, NumericalToolConclusion, Star } from "+/rest"
+import type { GridCellKind } from "+/component"
 
-import autocolors from "chartjs-plugin-autocolors"
-import { Line } from "svelte5-chartjs"
-import {
-	Chart as ChartJS,
-	Title,
-	Tooltip,
-	Legend,
-	LineElement,
-	LinearScale,
-	PointElement,
-	CategoryScale
-} from "chart.js"
-import { getContext, onMount, onDestroy } from "svelte"
-import { get } from "svelte/store"
+import { VERTICAL_LINE_MAJOR_TICK_COUNT } from "#/chart"
 
-import { GLOBAL_CONTEXT } from "#/contexts"
-import { CURRENCY_FORMULA_OUTPUT_FORMAT } from "#/entity"
+import { identifyColors, findGlobalExtent } from "!/index"
 
-import { fallbackToAcceptableFormulaOutputFormat } from "+/entity"
 import formatStar from "$/utility/format_star"
+import findConstellationFormat from "$/utility/find_constellation_format"
 
 import BaseCard from "%/dashboard/dashboard_card/base.svelte"
+import Chart from "%/dashboard/charts/line/chart.svelte"
 import Flex from "$/layout/flex.svelte"
 import ShortParagraph from "$/typography/short_paragraph.svelte"
-
-const globalContext = getContext(GLOBAL_CONTEXT) as ContextBundle as {
-	mustBeInDarkMode: Readable<boolean>
-}
-
-let mustBeInDarkMode = $state(false)
-onMount(() => {
-	mustBeInDarkMode = get(globalContext.mustBeInDarkMode)
-})
-onDestroy(globalContext.mustBeInDarkMode.subscribe(newMustBeInDarkMode => {
-	mustBeInDarkMode = newMustBeInDarkMode
-}))
 
 let {
 	currencyPrecisionFormat,
@@ -75,6 +48,9 @@ let {
 	refresh: () => Promise<void>
 } = $props()
 
+let excludedLabels = $state<string[]>([])
+
+let cardName = $derived(`${name} Line Chart`)
 let timeTags = $derived(conclusion.time_tags)
 let timeTagCount = $derived(timeTags.length)
 let constellations = $derived(conclusion.constellations)
@@ -83,75 +59,62 @@ let hasMultipleTimes = $derived(timeTags.length > 1)
 let reducedConstellations = $derived(constellations.filter(
 	constellation => constellation.stars.some(star => star.numerical_value !== 0)
 ))
-let constellationInfo = $derived({
-	"labels": timeTags,
-	"datasets": reducedConstellations.map((constellation, i) => ({
-		"label": constellation.name,
-		"data": constellation.stars.map(star => star.numerical_value),
-		"lineTension": 0.2
-	}))
-})
-let options = $derived({
-	"responsive": true,
-	"animation": false as ChartOptions<"line">["animation"],
-	"scales": {
-		"x": {
-			"grid": {
-				"color": mustBeInDarkMode ? "#AAAAAA40" : "#44444440"
-			}
-		},
-		"y": {
-			"grid": {
-				"color": mustBeInDarkMode ? "#AAAAAA40" : "#44444440"
-			}
+
+let chartNames = $derived(Array.from(new Set(
+	reducedConstellations.map(constellation => constellation.name)
+)))
+let colors = $derived(identifyColors(chartNames).reduce(
+	(accumulatedColors, currentColor, i) => {
+		const lineName = chartNames[i]
+		const temporaryColors = {
+			...accumulatedColors,
+			[lineName]: currentColor
 		}
+
+		return timeTags.reduce((colors, timeTag) => ({
+			...colors,
+			[makePointLabel(lineName, timeTag)]: currentColor
+		}), temporaryColors)
 	},
-	"plugins": {
-		"autocolors": {
-			"mode": "dataset" as AutocolorsOptions["mode"]
-		},
-		"tooltip": {
-			"callbacks": {
-				"title": function(context: any) {
-					return context.map((subcontext: any) => {
-						const i = subcontext.datasetIndex
-						const j = subcontext.dataIndex
-						return `${reducedConstellations[i].name} (${timeTags[j]})`
-					})
-				},
-				"label": function(context: any) {
-					const i = context.datasetIndex
-					const j = context.dataIndex
-					const name = reducedConstellations[i].name
-					const foundFormula = formulae.find(formula => formula.name === name)
-					const isFormulaKnownAsSource = configuration.sources.some(
-						source =>
-							source.type === "formula"
-							&& source.formula_id === foundFormula?.id
-					)
-					const outputFormat = isFormulaKnownAsSource
-						? fallbackToAcceptableFormulaOutputFormat(
-							foundFormula?.output_format ?? CURRENCY_FORMULA_OUTPUT_FORMAT
-						) : CURRENCY_FORMULA_OUTPUT_FORMAT
-					const precisionFormat = isFormulaKnownAsSource
-						? precisionFormats.find(precisionFormat => {
-							return precisionFormat.id === foundFormula?.precision_format_id
-						}) ?? currencyPrecisionFormat
-						: currencyPrecisionFormat
+	{}
+))
 
-					return formatStar(
-						outputFormat,
-						precisionFormat,
-						currency,
-						reducedConstellations[i].stars[j]
-					)
-				}
-			}
+let lines = $derived(reducedConstellations.map(constellation => {
+	const { name, stars } = constellation
+	const isExcluded = excludedLabels.indexOf(name) > -1
+
+	return ({
+		name,
+		"points": stars.map((star, i) => ({
+			"label": makePointLabel(name, timeTags[i]),
+			"numericalValue": isExcluded
+				? 0
+				: star.numerical_value,
+			"displayValue": isExcluded ? formatNumericalValue(name, {
+				"display_value": "0"
+			}) : formatNumericalValue(name, star)
+		}))
+	})
+}))
+
+let verticalTicks = $derived((() => {
+	const values = lines.flatMap(line => line.points.map(point => point.numericalValue))
+	const [ globalMinimum, globalMaximum ] = findGlobalExtent(values)
+
+	return Array.from({ length: VERTICAL_LINE_MAJOR_TICK_COUNT }, (_, i) => {
+		const value = globalMinimum + (
+			(globalMaximum - globalMinimum) / (VERTICAL_LINE_MAJOR_TICK_COUNT - 1)
+		) * i
+
+		return {
+			"numericalValue": value,
+			"displayValue": formatNumericalValue(lines[0].name, {
+				"display_value": String(value)
+			})
 		}
-	}
-})
+	})
+})())
 
-let cardName = $derived(`${name} Line Chart`)
 let kind = $derived<GridCellKind>(
 	timeTags.length < 7
 		? "pair"
@@ -161,16 +124,51 @@ let kind = $derived<GridCellKind>(
 				: "full"
 		)
 )
-let rowSpan = $derived(timeTags.length < 7 ? 3 * 2 - 1 : 4 * 2)
 
-ChartJS.register(
-	Title, Tooltip, Legend, LineElement, LinearScale, PointElement, CategoryScale, autocolors
-)
+function formatNumericalValue(name: string, star: Pick<Star, "display_value">) {
+	const { outputFormat, precisionFormat } = findConstellationFormat(
+		precisionFormats,
+		formulae,
+		configuration,
+		currencyPrecisionFormat,
+		name
+	)
+	const amount = formatStar(
+		outputFormat,
+		precisionFormat,
+		currency,
+		star
+	)
+
+	let oldAmount = amount
+	let newAmount = amount.replace(/(\d)-/, "$10")
+	while (oldAmount !== newAmount) {
+		oldAmount = newAmount
+		newAmount = oldAmount.replace(/(\d)-/, "$10")
+	}
+
+	return newAmount
+}
+
+function makePointLabel(lineName: string, timeTag: string): string {
+	return `${lineName} (${timeTag})`
+}
+
+function toggleLabel(targetLabel: string) {
+	const originalLineName = chartNames.find(name => targetLabel.slice(0, name.length) === name)
+
+	if (typeof originalLineName === "undefined") return
+
+	const i = excludedLabels.indexOf(originalLineName)
+
+	if (i === -1) excludedLabels = [ ...excludedLabels, originalLineName ]
+	else excludedLabels = excludedLabels.filter(label => originalLineName != label)
+}
 </script>
 
 <BaseCard
 	{kind}
-	{rowSpan}
+	rowSpan={timeTags.length < 7 ? Math.max(timeTags.length / 2, 3) : 5 * 2}
 	name={cardName}
 	{referenceDate}
 	{IDPrefix}
@@ -180,8 +178,13 @@ ChartJS.register(
 	{view}
 	{refresh}>
 	{#snippet resource_info()}
-		<Flex mustPad={false}>
-			<Line data={constellationInfo} {options}/>
+		<Flex mustPad={false} direction="column">
+			<Chart
+				{lines}
+				horizontalTicks={timeTags}
+				{verticalTicks}
+				{colors}
+				{toggleLabel}/>
 			<ShortParagraph>
 				The line chart above shows the data from {timeTags[0]}{#if hasMultipleTimes}&nbsp; to {timeTags[timeTagCount - 1]}{/if}.
 			</ShortParagraph>
