@@ -1,10 +1,25 @@
-import { type UserConfig } from "vite"
+import type { UserConfig } from "vite"
 
+import { resolve } from "path"
+import adapter from "@sveltejs/adapter-cloudflare"
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte"
 import { sveltekit } from "@sveltejs/kit/vite"
 
 const configuration: UserConfig = {
 	"plugins": [
-		sveltekit()
+		sveltekit({
+			preprocess: [vitePreprocess()],
+			adapter: adapter(),
+			alias: {
+				"+/*": resolve("./src/types"),
+				"#/*": resolve("./src/constants"),
+				"$/*": resolve("./src/components/public"),
+				"%/*": resolve("./src/components/private"),
+				"!/*": resolve("./src/components/third-party"),
+				"@/*": resolve("./src"),
+				"~/*": resolve("./t")
+			}
+		})
 	],
 	"server": {
 		"port": Number(process.env.PORT || "6014"),
