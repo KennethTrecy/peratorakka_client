@@ -11,11 +11,19 @@ import drawSlice from "!/pie/draw_slice"
 import makePieArcAngles from "!/pie/make_pie_arc_angles"
 import makeArcPath from "!/pie/make_arc_path"
 
+import findGlobalExtent from "!/line/find_global_extent"
+import makeLineRuns from "!/line/make_line_runs"
+import makePlotGeometry from "!/line/make_plot_geometry"
+
 export {
-	identifyColors,
 	drawSlice,
+	identifyColors,
+	makeArcPath,
 	makePieArcAngles,
-	makeArcPath
+
+	findGlobalExtent,
+	makeLineRuns,
+	makePlotGeometry
 }
 
 export function formatAmount(
@@ -113,8 +121,3 @@ export function setMode(modeName: string): void {
 		? "#222"
 		: "#DDD"
 }
-
-export { default as makeChartExtent } from "!/line/make_chart_extent"
-export { default as makePlotGeometry } from "!/line/make_plot_geometry"
-export { default as makeLineRuns } from "!/line/make_line_runs"
-export { default as drawPoint } from "!/line/draw_point"
