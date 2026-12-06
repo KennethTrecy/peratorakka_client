@@ -23,6 +23,15 @@ const configuration: UserConfig = {
 	],
 	"server": {
 		"port": Number(process.env.PORT || "6014"),
+		// Serve the static files of the directory to every origin. The markup
+		// requests them without an origin of their own, so nothing breaks here.
+		"cors": {
+			// Replace the star by the address of the proxy if it rejects the
+			// echoed origin. The address must include the protocol.
+			"origin": "*"
+		},
+		// The websocket reaches the same port through the proxy. Its origin has
+		// to be named together with the protocol as well.
 		"hmr": {
 			"clientPort": 6014,
 			"port": 6014,
