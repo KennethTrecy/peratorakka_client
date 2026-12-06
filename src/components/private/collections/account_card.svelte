@@ -52,7 +52,7 @@ let restorableItemOptions = $derived(makeRestorableItemOptions(
 		</ShortParagraph>
 		<ShortParagraph>
 			This {friendlyKind} account uses {associatedCurrency?.code ?? "???"} as its currency. The
-			account ID is {data.id}.
+			account ID is {data.account_id}.
 		</ShortParagraph>
 	{/snippet}
 </CardItem>

@@ -78,8 +78,6 @@ let linkedAccounts = $derived(accounts.filter(
 	account => linkedAccountCollectionIDs.includes(account.id)
 ))
 
-$inspect(linkedAccountCollections, selectedCollection, accountCollections)
-
 function viewCollection(collection: Collection) {
 	selectedCollection = collection
 }
